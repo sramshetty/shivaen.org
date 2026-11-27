@@ -1,3 +1,4 @@
+@charset "UTF-8";
 @import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Roboto+Mono:wght@400&display=swap");
 :root {
   --ink: #000;
@@ -220,6 +221,79 @@ html.diffusing .about p a.photo-link {
   transition-delay: 80ms;
 }
 
+.mask-layer .mask {
+  transition: opacity 350ms;
+}
+
+.mask-layer.waiting .mask {
+  opacity: 0;
+}
+
+.dust, .hole {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.dust {
+  transition: opacity 400ms;
+}
+
+.dust.out {
+  opacity: 0;
+}
+
+html.holing {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.column .w.taken {
+  color: transparent;
+  animation: none;
+}
+
+.about a.taken {
+  text-decoration-color: transparent;
+  transition: none;
+}
+
+.about p a.photo-link.taken {
+  background-image: none;
+}
+
+.hole-hint {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms;
+}
+.hole-hint::before {
+  content: "● ";
+  color: var(--ink);
+}
+.hole-hint.on {
+  opacity: 1;
+}
+.hole-hint {
+  padding: 0.35rem 0.75rem;
+  background: var(--paper);
+  border-radius: 2rem;
+}
+
+@media (hover: none) {
+  .hole-hint {
+    display: none;
+  }
+}
 @media (max-width: 600px) {
   body {
     font-size: 17px;

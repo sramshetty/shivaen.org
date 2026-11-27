@@ -1,15 +1,40 @@
-// Home page: a masked-diffusion style load, and the photography callout.
+// Home page: the coordinator for page effects, the diffusion load (with its
+// stardust opening), and the photography callout. The black hole is in space.js.
+
+// ------------------------------------------------------------- coordination
+// Only one effect may own the page at a time ("load" or "hole"). Everything
+// else listens and gets out of the way while the page is owned.
+window.Stage = {
+  owner: null,
+  subs: [],
+  claim(name) {
+    if (this.owner && this.owner !== name) return false;
+    this.owner = name;
+    this.emit();
+    return true;
+  },
+  release(name) {
+    if (this.owner !== name) return;
+    this.owner = null;
+    this.emit();
+  },
+  on(fn) { this.subs.push(fn); fn(this.owner); },
+  emit() {
+    document.documentElement.dataset.stage = this.owner || "";
+    this.subs.forEach((fn) => fn(this.owner));
+  },
+};
 
 // ------------------------------------------------------------- diffusion load
-// Every piece of text starts as [MASK] and is filled in over T timesteps, on a
-// cosine schedule (a few at first, many near the end), the way a masked
-// diffusion language model denoises a sequence. The real text stays in place
-// underneath, so nothing reflows. Click or press a key to skip.
-// A small counter shows the current timestep while it runs.
+// Dots scattered like stars gather into [MASK] tokens, which are then filled in
+// over T timesteps on a cosine schedule (a few at first, many near the end), the
+// way a masked diffusion language model denoises a sequence. The real text stays
+// in place underneath, so nothing reflows. Click or press a key to skip.
 (function () {
   const STEPS = 24;       // T
-  const STEP_MS = 110;    // time per step
+  const STEP_MS = 100;    // time per step
   const MIN_MASK = 46;    // px: short words share a mask so "[MASK]" stays legible
+  const GATHER_MS = 1400; // stardust gathering
 
   const root = document.documentElement;
   const main = document.querySelector(".column");
@@ -18,6 +43,7 @@
     reveal();
     return;
   }
+  Stage.claim("load");
 
   // wrap each word in a span (the contact icons are handled as one token)
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
@@ -45,7 +71,7 @@
   status.setAttribute("aria-hidden", "true");
   document.body.appendChild(status);
 
-  let layer = null, timer = null, masked = [], t = 0;
+  let layer = null, dust = null, frame = 0, timer = null, masked = [], t = 0, running = false;
 
   // Lay out the masks: walk the words line by line, joining neighbours until a
   // mask is wide enough to read.
@@ -107,6 +133,54 @@
     return groups;
   }
 
+  // Stardust: dots drift in from all over the screen and settle into the masks.
+  function gather(groups, done) {
+    const w = window.innerWidth, h = window.innerHeight, dpr = window.devicePixelRatio || 1;
+    dust = document.createElement("canvas");
+    dust.className = "dust";
+    dust.width = w * dpr; dust.height = h * dpr;
+    document.body.appendChild(dust);
+    const ctx = dust.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    const boxes = groups.map((g) => g.mask.getBoundingClientRect()).filter((r) => r.top < h && r.bottom > 0);
+    const area = boxes.reduce((s, r) => s + r.width * r.height, 0) || 1;
+    const total = w < 700 ? 900 : 2200;
+    const dots = [];
+    boxes.forEach((r) => {
+      const n = Math.max(5, Math.round((total * r.width * r.height) / area));
+      for (let i = 0; i < n; i++) {
+        dots.push({
+          sx: Math.random() * w, sy: Math.random() * h,
+          tx: r.left + Math.random() * r.width, ty: r.top + Math.random() * r.height,
+          delay: Math.random() * 0.35, swirl: (Math.random() - 0.5) * 180,
+          size: 0.7 + Math.random() * Math.random() * 2.2, a: 0.25 + Math.random() * 0.65,
+        });
+      }
+    });
+
+    let start = null;
+    const draw = (now) => {
+      if (start === null) start = now;
+      const p = Math.min(1, (now - start) / GATHER_MS);
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#000";
+      dots.forEach((d) => {
+        const k = Math.min(1, Math.max(0, (p - d.delay) / (1 - d.delay)));
+        const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        const dx = d.tx - d.sx, dy = d.ty - d.sy, len = Math.hypot(dx, dy) || 1;
+        const bend = Math.sin(Math.PI * e) * d.swirl; // curved path, like falling into orbit
+        const twinkle = 0.75 + 0.25 * Math.sin(now / 130 + d.sx);
+        ctx.globalAlpha = d.a * (k < 1 ? twinkle : 0.35) * Math.min(1, p * 5);
+        const s = d.size * (1 - 0.35 * e);
+        ctx.fillRect(d.sx + dx * e - (dy / len) * bend, d.sy + dy * e + (dx / len) * bend, s, s);
+      });
+      if (p < 1) frame = requestAnimationFrame(draw);
+      else done();
+    };
+    frame = requestAnimationFrame(draw);
+  }
+
   function unmask(g) {
     g.mask.remove();
     g.els.forEach((el) => el.classList.add("on", "fresh"));
@@ -123,30 +197,50 @@
     if (t <= 0) finish();
   }
 
+  function denoise() {
+    layer.classList.remove("waiting");
+    if (dust) {
+      const d = dust;
+      d.classList.add("out"); // cross-fade the dots into the masks
+      setTimeout(() => d.remove(), 450);
+    }
+    timer = setInterval(step, STEP_MS);
+  }
+
   function start() {
+    if (!running) return; // skipped while the fonts were loading
     root.classList.add("diffusing");
     masked = buildMasks();
     masked.total = masked.length;
     t = STEPS;
     status.textContent = `t = ${t} · click to skip`;
     reveal();
-    timer = setInterval(step, STEP_MS);
+    layer.classList.add("waiting");
+    gather(masked, denoise);
   }
 
   function finish() {
+    if (!running) return;
+    running = false;
     clearInterval(timer);
-    timer = null;
+    cancelAnimationFrame(frame);
     if (layer) layer.remove();
-    layer = null;
+    if (dust) dust.remove();
+    layer = dust = null;
     root.classList.remove("diffusing");
+    reveal();
     status.textContent = ""; // the counter disappears once the text is in
+    Stage.release("load");
   }
 
-  document.addEventListener("pointerdown", () => { if (timer) finish(); });
-  document.addEventListener("keydown", () => { if (timer) finish(); });
+  running = true;
+  document.addEventListener("pointerdown", finish);
+  document.addEventListener("keydown", finish);
+  window.addEventListener("wheel", finish, { passive: true });
+  window.addEventListener("touchmove", finish, { passive: true });
   let width = window.innerWidth;
   window.addEventListener("resize", () => {
-    if (window.innerWidth !== width) { width = window.innerWidth; if (timer) finish(); }
+    if (window.innerWidth !== width) { width = window.innerWidth; finish(); }
   });
 
   // measure only once the fonts are in (but never wait long)
@@ -174,6 +268,7 @@
   document.body.appendChild(peek);
 
   function show() {
+    if (Stage.owner) return;
     if (!peek.children.length) {
       shots.forEach((s) => {
         const img = document.createElement("img");
@@ -196,4 +291,5 @@
   link.addEventListener("focus", show);
   link.addEventListener("mouseleave", hide);
   link.addEventListener("blur", hide);
+  Stage.on((owner) => { if (owner) hide(); });
 })();

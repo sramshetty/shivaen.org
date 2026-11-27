@@ -179,6 +179,55 @@ html.diffusing {
   &.on img:nth-child(3) { transform: translate(100px, -4px) rotate(9deg); transition-delay: 80ms; }
 }
 
+// ---------------------------------------------------------------- stardust
+.mask-layer .mask { transition: opacity 350ms; }
+.mask-layer.waiting .mask { opacity: 0; }
+.dust, .hole {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+.dust { transition: opacity 400ms; }
+.dust.out { opacity: 0; }
+
+// ---------------------------------------------------------------- black hole
+// words the hole has lifted off the page are drawn on the canvas instead
+html.holing {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.column .w.taken {
+  color: transparent;
+  animation: none;
+}
+.about a.taken {
+  text-decoration-color: transparent;
+  transition: none;
+}
+.about p a.photo-link.taken { background-image: none; }
+
+.hole-hint {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms;
+  &::before { content: "● "; color: var(--ink); }
+  &.on { opacity: 1; }
+  padding: 0.35rem 0.75rem;
+  background: var(--paper);
+  border-radius: 2rem;
+}
+// touch screens only open it from blank space, so don't advertise it there
+@media (hover: none) { .hole-hint { display: none; } }
+
 @media (max-width: 600px) {
   body { font-size: 17px; }
   .column { padding-top: 6vh; }
