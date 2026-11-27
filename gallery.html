@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Shivaen.Gallery</title>
     <link rel="icon" href="../assets/favicon.ico">
+    <link rel="preconnect" href="https://s3.us-east-1.amazonaws.com">
     <link rel="stylesheet" href="css/gallery.css">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script> 
@@ -30,7 +31,7 @@
             <div class="card-shadow"></div>
             <div class="card-shadow"></div>
             <div class="card-shadow"></div>
-            <div class="card-image" style="background-image: url(https://s3.us-east-1.amazonaws.com/shivaen.gallery/seattle-aug-2024/seattle_skyline.JPG)"></div>
+            <div class="card-image" data-full="https://s3.us-east-1.amazonaws.com/shivaen.gallery/seattle-aug-2024/seattle_skyline.JPG" style="background-image: url(https://s3.us-east-1.amazonaws.com/shivaen.gallery/seattle-aug-2024/thumbs/seattle_skyline.JPG)"></div>
           </div>
           <div class="card-title"><span>Seattle 2024</span></div>
           <div class="card-explore"><span>Explore more</span></div>
@@ -41,7 +42,7 @@
             <div class="card-shadow"></div>
             <div class="card-shadow"></div>
             <div class="card-shadow"></div>
-            <div class="card-image" style="background-image: url(https://s3.us-east-1.amazonaws.com/shivaen.gallery/japan-oct-2024/tokyo_tower.JPG)"></div>
+            <div class="card-image" data-full="https://s3.us-east-1.amazonaws.com/shivaen.gallery/japan-oct-2024/tokyo_tower.JPG" style="background-image: url(https://s3.us-east-1.amazonaws.com/shivaen.gallery/japan-oct-2024/thumbs/tokyo_tower.JPG)"></div>
           </div>
           <div class="card-title"><span>Japan 2024</span></div>
           <div class="card-explore"><span>Explore more</span></div>
@@ -52,7 +53,7 @@
             <div class="card-shadow"></div>
             <div class="card-shadow"></div>
             <div class="card-shadow"></div>
-            <div class="card-image" style="background-image: url(https://s3.us-east-1.amazonaws.com/shivaen.gallery/nyc_2024/brooklyn_bridge.JPG)"></div>
+            <div class="card-image" data-full="https://s3.us-east-1.amazonaws.com/shivaen.gallery/nyc_2024/brooklyn_bridge.JPG" style="background-image: url(https://s3.us-east-1.amazonaws.com/shivaen.gallery/nyc_2024/thumbs/brooklyn_bridge.JPG)"></div>
           </div>
           <div class="card-title"><span>NYC 2024</span></div>
           <div class="card-explore"><span>Explore more</span></div>
@@ -61,7 +62,6 @@
       </div>
     </section>
     <section class="album" id="album-1">
-      <div class="album-header"><a class="album-close" onclick="closeAll()">×</a></div>
       <div class="album-images">
         <div class="album-image" data-bg="https://s3.us-east-1.amazonaws.com/shivaen.gallery/seattle-aug-2024/sba_southwest.JPG"></div>
       </div>
@@ -91,7 +91,6 @@
       </div>
     </section>
     <section class="album" id="album-2">
-      <div class="album-header"><a class="album-close" onclick="closeAll()">×</a></div>
       <div class="album-images">
         <div class="album-image" data-bg="https://s3.us-east-1.amazonaws.com/shivaen.gallery/japan-oct-2024/tokyo_tower.JPG"></div>
         <div class="album-image-portrait" data-bg="https://s3.us-east-1.amazonaws.com/shivaen.gallery/japan-oct-2024/tokyo_tower_on_the_move.JPG"></div>
@@ -165,7 +164,6 @@
       </div>
     </section>
     <section class="album" id="album-3">
-      <div class="album-header"><a class="album-close" onclick="closeAll()">×</a></div>
       <div class="album-images">
         <div class="album-image" data-bg="https://s3.us-east-1.amazonaws.com/shivaen.gallery/nyc_2024/rockefeller_christmas_tree.JPG"></div>
         <div class="album-image" data-bg="https://s3.us-east-1.amazonaws.com/shivaen.gallery/nyc_2024/times_square.JPG"></div>

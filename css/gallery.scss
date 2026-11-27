@@ -300,27 +300,6 @@ header a.logo:hover::before {
   overflow-y: scroll;
   z-index: -1;
 }
-.album-header {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  background-color: #000;
-  color: #fff;
-  padding-bottom: 5rem;
-}
-.album-close {
-  position: absolute;
-  right: 1rem;
-  top: 1rem;
-  font-size: 3rem;
-  cursor: pointer;
-  transition: text-shadow 0.3s ease;
-}
-.album-close:hover {
-  opacity: 0.8;
-  text-shadow: 0px 0px 10px rgb(255, 255, 255);
-}
 .album-images {
   display: flex;
   flex-wrap: wrap;
@@ -390,10 +369,388 @@ header a.logo:hover::before {
   opacity: 1;
   transition: all 0.5s cubic-bezier(0.7, 0, 0.78, 1) 0.1s;
 }
-.album--active .album-close {
-  display: block;
-}
 .album--active .album-images {
   opacity: 1;
   transform: none;
+}
+
+/* Placeholder shown while a photo downloads */
+.album-image,
+.album-image-portrait {
+  background-color: #1f1f1f;
+}
+
+/* only in the open album; hidden albums would otherwise animate forever */
+.album--active .album-image:not(.is-loaded),
+.album--active .album-image-portrait:not(.is-loaded) {
+  animation: album-image-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes album-image-pulse {
+  0%, 100% {
+    background-color: #1f1f1f;
+  }
+  50% {
+    background-color: #2e2e2e;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .album-image:not(.is-loaded),
+  .album-image-portrait:not(.is-loaded) {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Responsive sizing: same sizes as before on wide screens, shrink to
+   fit on tablets and phones instead of running off the edge.
+   ------------------------------------------------------------------ */
+.card {
+  flex: 0 1 30rem;
+}
+.card-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+.card-image,
+.card-shadow {
+  width: 100%;
+  height: 100%;
+}
+
+.album-image {
+  width: min(60rem, 100%);
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+.album-image-portrait {
+  width: min(40rem, 100%);
+  height: auto;
+  aspect-ratio: 2 / 3;
+}
+
+@media (max-width: 800px) {
+  .title {
+    padding-top: 4rem;
+  }
+  .grid {
+    width: 100%;
+    padding: 0 1.25rem;
+    margin: 2.5rem auto;
+  }
+  .grid-row {
+    gap: 3rem;
+  }
+  .album {
+    padding: 5rem 0 2rem;
+  }
+  .album-images {
+    width: 100%;
+    padding: 0 0.75rem;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .album-image,
+  .album-image-portrait {
+    border-width: 8px;
+    border-radius: 6px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Open album: no scrollbars, an iris close button, and a film roll
+   that unrolls into a strip of frames
+   ------------------------------------------------------------------ */
+html.album-open,
+html.album-open body {
+  overflow: hidden; /* the page behind stops scrolling */
+}
+.album {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none; /* Firefox */
+}
+.album::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
+:root {
+  --dock-top: 1.25rem;
+  --dock-right: 2.25rem; /* close button's right edge */
+  --roll-w: 80px;
+}
+
+/* close button: a camera iris that closes as you scroll the album */
+.gallery-close {
+  position: fixed;
+  top: var(--dock-top);
+  right: var(--dock-right);
+  z-index: 200;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.album-open .gallery-close {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition-delay: 0.35s; /* appear once the album has faded in */
+}
+.gallery-close svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gallery-close .iris {
+  fill: rgba(255, 255, 255, 0.28);
+}
+.gallery-close .iris-seams {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 0.8;
+}
+.gallery-close .x {
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transform-origin: center;
+  transform: scale(calc(1 - var(--album-progress, 0) * 0.35));
+  transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.gallery-close:hover .x {
+  transform: scale(calc(1 - var(--album-progress, 0) * 0.35)) rotate(90deg);
+}
+/* a little pop on reaching the end of the album */
+.gallery-close.done {
+  animation: close-done 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+}
+@keyframes close-done {
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* film roll, seen head-on, centred under the close button */
+.film-roll {
+  position: fixed;
+  top: calc(var(--dock-top) + 3rem + 10px);
+  right: calc(var(--dock-right) + 1.5rem - var(--roll-w) / 2);
+  z-index: 200;
+  display: none;
+  width: var(--roll-w);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.album-open .film-roll {
+  display: block;
+}
+.roll-body {
+  position: relative;
+  display: block;
+  height: 9px;
+  border-radius: 3px;
+  background:
+    /* sprocket holes on the outer layer, near each edge */
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.55) 0 4px, transparent 4px 8px) left 4px top 2px / calc(100% - 8px) 2px no-repeat,
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.55) 0 4px, transparent 4px 8px) left 4px bottom 2px / calc(100% - 8px) 2px no-repeat,
+    /* round shading: dark at top and bottom, a soft highlight across the middle */
+    linear-gradient(to bottom, #050505, #3c3c3c 38%, #6a6a6a 50%, #3c3c3c 62%, #050505);
+}
+/* spool flanges at each end */
+.roll-body::before,
+.roll-body::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #777, #e6e6e6 50%, #777);
+}
+.roll-body::before { left: -5px; }
+.roll-body::after { right: -5px; }
+/* the leader that hangs off the roll, with the classic angled cut */
+.roll-leader {
+  display: block;
+  width: 100%;
+  height: 16px;
+  background-color: #111;
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0 4px, transparent 4px 9px),
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0 4px, transparent 4px 9px);
+  background-size: 4px 100%, 4px 100%;
+  background-position: 5px 2px, calc(100% - 5px) 2px;
+  background-repeat: no-repeat;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 0 100%);
+  transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.film-roll:hover .roll-leader {
+  transform: translateY(3px);
+}
+.film-roll.film-open .roll-leader {
+  opacity: 0;
+}
+
+/* the strip continues straight down out of the roll */
+.film-strip {
+  position: fixed;
+  top: calc(var(--dock-top) + 3rem + 10px + 9px);
+  right: calc(var(--dock-right) + 1.5rem - var(--roll-w) / 2);
+  z-index: 199;
+  display: none;
+  width: var(--roll-w);
+  max-height: calc(100vh - 7.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 6px 13px;
+  border-radius: 0 0 3px 3px;
+  /* film base with sprocket holes down both edges; scrolls with the frames */
+  background-color: #111;
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0 5px, transparent 5px 11px),
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0 5px, transparent 5px 11px);
+  background-size: 4px 100%, 4px 100%;
+  background-position: 5px 0, calc(100% - 5px) 0;
+  background-repeat: no-repeat;
+  background-attachment: local;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+  transition: clip-path 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.film-strip::-webkit-scrollbar {
+  display: none;
+}
+.album-open .film-strip {
+  display: block;
+}
+.film-strip.open {
+  clip-path: inset(0 0 0 0);
+  pointer-events: auto;
+}
+.film-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin: 0 0 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 1px;
+  background: #262626 center / cover no-repeat;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.19, 1, 0.22, 1), box-shadow 0.2s ease, filter 0.2s ease;
+  transition-delay: calc(min(var(--i), 12) * 25ms);
+}
+.film-frame.portrait {
+  aspect-ratio: 2 / 3;
+  width: 64%;
+  margin-left: auto;
+  margin-right: auto;
+}
+.film-strip.open .film-frame {
+  opacity: 1;
+  transform: none;
+}
+.film-frame.has-img {
+  filter: grayscale(0.35) brightness(0.85);
+}
+.film-frame:hover,
+.film-frame.on {
+  filter: none;
+}
+.film-frame.on {
+  box-shadow: 0 0 0 2px #fff;
+}
+/* edge-print frame numbers, like on a negative */
+.film-frame::after {
+  content: attr(data-n);
+  position: absolute;
+  left: 3px;
+  bottom: 2px;
+  font: 9px ui-monospace, Menlo, Consolas, monospace;
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 0 3px #000;
+}
+
+.album-end {
+  display: block;
+  margin: 3rem auto 1rem;
+  padding: 0.6rem 1.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 2rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.album-end:hover {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+
+/* No focus rings from clicks or taps (Bootstrap draws one on any focused
+   button); keyboard users still get a thin white ring via :focus-visible. */
+.gallery-close,
+.film-roll,
+.film-frame,
+.album-end {
+  -webkit-tap-highlight-color: transparent;
+}
+.gallery-close:focus,
+.film-roll:focus,
+.film-frame:focus,
+.album-end:focus {
+  outline: none;
+}
+.gallery-close:focus-visible,
+.film-roll:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 4px;
+}
+.film-frame:focus-visible,
+.album-end:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 800px) {
+  :root {
+    --dock-right: 1.75rem;
+    --roll-w: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-close,
+  .gallery-close .x,
+  .roll-leader,
+  .film-strip,
+  .film-frame {
+    transition: none;
+  }
+  .gallery-close.done {
+    animation: none;
+  }
 }
