@@ -26,9 +26,23 @@ body { font-family: "Roboto", system-ui, sans-serif; }
     text-decoration: none;
   }
 
-  .logo { font-size: 2rem; }
+  .logo {
+    position: relative;
+    font-size: 2rem;
+    white-space: nowrap;
+  }
   .logo:hover span { display: none; }
-  .logo:hover::before { content: "{ return }"; }
+  .logo:hover::before { content: "{ home() }"; }
+
+  // typing cursor, added by js/header.js
+  .logo-caret {
+    display: inline-block;
+    width: 2px;
+    height: 0.9em;
+    margin: 0 -1px;
+    vertical-align: -0.1em;
+    background: currentColor;
+  }
 
   nav {
     position: relative;
@@ -60,11 +74,21 @@ body { font-family: "Roboto", system-ui, sans-serif; }
   }
 }
 
-// the home page keeps its wink
-.home .site-header .logo:hover::before { content: "\00a0\00a0\00a0;\00a0\00a0\00a0"; }
+// already home, so an empty block. It's laid over the hidden logo so the hover
+// area doesn't shrink out from under the pointer.
+.home .site-header .logo:hover span { display: inline; visibility: hidden; }
+.home .site-header .logo:hover::before {
+  content: "{}";
+  position: absolute;
+  left: 0;
+}
 
 @media (max-width: 600px) {
   .site-header nav a { margin-left: 0.75rem; font-size: 0.9rem; }
+  // smaller, so the longer logo doesn't push the nav onto a second line
+  .site-header .logo.typing span,
+  .site-header .logo:hover::before { font-size: 0.7em; }
+  .home .site-header .logo:hover::before { font-size: 1em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
