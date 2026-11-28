@@ -102,11 +102,14 @@ html.diffuse-pending .column {
   visibility: hidden;
 }
 
-html.diffusing .column .w, html.diffusing .links a {
+html.diffusing .column .w, html.diffusing .links a:not(.on) {
   opacity: 0;
 }
 html.diffusing .column .w.on, html.diffusing .links a.on {
   opacity: 1;
+}
+html.diffusing .links a:not(.on), html.diffusing .about p a {
+  transition: none;
 }
 html.diffusing .column a {
   text-decoration-color: transparent;

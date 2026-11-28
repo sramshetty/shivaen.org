@@ -88,8 +88,11 @@ a { color: var(--ink); }
 html.diffuse-pending .column { visibility: hidden; }
 
 html.diffusing {
-  .column .w, .links a { opacity: 0; }
+  // :not(.on) also outranks the icons' hover dimming
+  .column .w, .links a:not(.on) { opacity: 0; }
   .column .w.on, .links a.on { opacity: 1; }
+  // hide at once: a transition would fade these out in plain view
+  .links a:not(.on), .about p a { transition: none; }
   // no underlines or accidental clicks on text that isn't there yet
   .column a { text-decoration-color: transparent; pointer-events: none; }
   .about p a.photo-link { background-image: none; }
